@@ -15,9 +15,9 @@ Working title: **Khel Toli** (no clash found on Google Play or the web, Dec 2026
 | 5. Forehead Guess with tilt | Built, tilt not yet tried on a real phone |
 | 6. Polish, icon, README, debug APK | Done, waiting for review |
 | 7. Bug fixes and animation | Done, waiting for review |
-| 8. New look | Waiting for a choice between three styles: Truck art, Matchbox, Kite day |
+| 8. New look: Truck art | Done, waiting for review |
 
-**Checks at Milestone 7:** `flutter analyze` clean, 58 tests pass. All three games tried in Chrome. Nothing has been run on a real phone yet.
+**Checks at Milestone 8:** `flutter analyze` clean, 67 tests pass. All three games tried in Chrome. Nothing has been run on a real phone yet.
 
 **Open questions**
 - Replace the 18 real cricketers (9 cards) in the Cricket deck before release? Recommended, not decided.
@@ -29,6 +29,9 @@ Working title: **Khel Toli** (no clash found on Google Play or the web, Dec 2026
 - Test on a real Android phone: saved players, screen staying on, background pause, landscape switch, and tilt direction (down must mark Correct).
 
 **Decisions so far**
+- Look: Truck art, chosen over Matchbox and Kite day. Colours and lettering live in `lib/app/theme.dart`, painted decoration in `lib/core/widgets/truck_art.dart`. Shrikhand has one weight, so never bold it.
+- Fonts (Shrikhand, Mukta) are bundled under the Open Font License. Keep their licence files in `assets/fonts/`.
+- Pages are at most 600 wide, so tablets do not stretch them.
 - Twist mode randomly swaps which word the majority gets, so `similar` words are not always the odd ones.
 - Voting asks for confirmation before revealing the result.
 - After a background pause, the timer waits for Resume. A dialog over the game also stops it, and it starts again when the dialog closes.

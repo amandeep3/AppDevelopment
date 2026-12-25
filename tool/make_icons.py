@@ -8,9 +8,9 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw
 
-BACK = (255, 122, 26, 255)
-CREAM = (255, 241, 226, 255)
-DARK = (59, 22, 4, 255)
+BACK = (18, 62, 148, 255)
+SIDES = (255, 210, 31, 255)
+MIDDLE = (224, 38, 58, 255)
 SIZE = 1024
 
 
@@ -30,9 +30,9 @@ def figures(zoom):
     """The three players on transparency, scaled about the centre."""
     art = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     draw = ImageDraw.Draw(art)
-    person(draw, 0.27, 0.30, 0.95, CREAM, BACK)
-    person(draw, 0.73, 0.30, 0.95, CREAM, BACK)
-    person(draw, 0.50, 0.27, 1.15, DARK, BACK)
+    person(draw, 0.27, 0.30, 0.95, SIDES, BACK)
+    person(draw, 0.73, 0.30, 0.95, SIDES, BACK)
+    person(draw, 0.50, 0.27, 1.15, MIDDLE, BACK)
     side = round(SIZE * zoom)
     out = Image.new('RGBA', (SIZE, SIZE), (0, 0, 0, 0))
     out.alpha_composite(art.resize((side, side), Image.LANCZOS), ((SIZE - side) // 2,) * 2)

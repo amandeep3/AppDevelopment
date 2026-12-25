@@ -7,6 +7,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/player.dart';
 import '../../core/models/roster.dart';
+import '../../core/widgets/truck_art.dart';
 import 'player_name_dialog.dart';
 import 'roster_controller.dart';
 
@@ -17,15 +18,17 @@ class RosterScreen extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final roster = ref.watch(rosterProvider);
     return Scaffold(
-      appBar: AppBar(title: const Text('Players')),
+      appBar: const PaintedAppBar('Players'),
       body: SafeArea(
-        child: switch (roster) {
-          AsyncData(:final value) => _RosterBody(roster: value),
-          AsyncError() => _LoadError(
-            onRetry: () => ref.invalidate(rosterProvider),
-          ),
-          _ => const Center(child: CircularProgressIndicator()),
-        },
+        child: PageWidth(
+          child: switch (roster) {
+            AsyncData(:final value) => _RosterBody(roster: value),
+            AsyncError() => _LoadError(
+              onRetry: () => ref.invalidate(rosterProvider),
+            ),
+            _ => const Center(child: CircularProgressIndicator()),
+          },
+        ),
       ),
     );
   }
@@ -65,6 +68,7 @@ class _RosterBody extends ConsumerWidget {
           child: roster.players.isEmpty
               ? const Center(child: Text('No players yet. Add your group!'))
               : ListView(
+                  padding: const EdgeInsets.fromLTRB(16, 12, 16, 8),
                   children: [
                     for (final player in roster.players)
                       _PlayerTile(
@@ -91,8 +95,13 @@ class _RosterBody extends ConsumerWidget {
   Future<void> _add(BuildContext context, WidgetRef ref) async {
     final name = await showDialog<String>(
       context: context,
-      builder: (_) =>
-          PlayerNameDialog(title: 'Add player', validate: roster.validateName),
+      builder: (_) => PlayerNameDialog(
+        title: 'Add player',
+        // Read afresh each time, as the dialog can add several.
+        validate: (n) => ref.read(rosterProvider).requireValue.validateName(n),
+        onAddAnother: (n) =>
+            _save(context, ref.read(rosterProvider.notifier).add(n)),
+      ),
     );
     if (name == null || !context.mounted) return;
     await _save(context, ref.read(rosterProvider.notifier).add(name));
@@ -177,23 +186,28 @@ class _PlayerTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return ListTile(
-      minTileHeight: 72,
-      title: Text(player.name, style: Theme.of(context).textTheme.bodyLarge),
-      trailing: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          IconButton(
-            onPressed: onEdit,
-            tooltip: 'Edit ${player.name}',
-            icon: const Icon(Icons.edit),
-          ),
-          IconButton(
-            onPressed: onRemove,
-            tooltip: 'Remove ${player.name}',
-            icon: const Icon(Icons.delete_outline),
-          ),
-        ],
+    return PaperCard(
+      child: ListTile(
+        minTileHeight: 68,
+        title: Text(
+          player.name,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
+        trailing: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            IconButton(
+              onPressed: onEdit,
+              tooltip: 'Edit ${player.name}',
+              icon: const Icon(Icons.edit),
+            ),
+            IconButton(
+              onPressed: onRemove,
+              tooltip: 'Remove ${player.name}',
+              icon: const Icon(Icons.delete_outline),
+            ),
+          ],
+        ),
       ),
     );
   }

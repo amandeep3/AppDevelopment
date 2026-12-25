@@ -11,6 +11,7 @@ import '../../core/models/player.dart';
 import '../../core/models/team.dart';
 import '../../core/services/providers.dart';
 import '../../core/widgets/deck_picker.dart';
+import '../../core/widgets/how_to_play.dart';
 import '../../core/widgets/setup_parts.dart';
 import '../roster/roster_controller.dart';
 import 'charades_game_screen.dart';
@@ -71,6 +72,15 @@ class _CharadesSetupScreenState extends ConsumerState<CharadesSetupScreen> {
       title: 'Act It Out',
       startLabel: _deck == null ? 'Choose a deck' : 'Start',
       onStart: _deck == null ? null : () => _start(teams, settings),
+      howToPlay: const HowToPlayButton(
+        steps: [
+          'The actor takes the phone and reads the word in secret.',
+          'Act it out. No talking, no pointing at things.',
+          'Tap Correct when your team gets it, or Skip for a new word.',
+          'When time is up, pass the phone to the next team.',
+        ],
+        scoring: 'Each correct word is 1 point. Skipping is free. The most points wins.',
+      ),
       children: [
         const SetupHeading('Teams'),
         ChoiceRow<int>(

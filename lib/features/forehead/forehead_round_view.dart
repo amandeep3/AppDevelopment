@@ -7,6 +7,7 @@ import 'dart:async';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
 import '../../core/services/buzz.dart';
@@ -18,7 +19,7 @@ import '../../core/widgets/motion.dart';
 
 /// How a marked word is shown: by icon and brightness as well as colour.
 enum _Flash {
-  correct(Color(0xFF1B7F3B), Icons.check_circle),
+  correct(Paints.green, Icons.check_circle),
   pass(Color(0xFF5A2A6B), Icons.redo);
 
   const _Flash(this.colour, this.icon);
@@ -105,7 +106,7 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
       color: _flash?.colour ?? Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Padding(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.fromLTRB(12, 4, 12, 14),
           child: TimerRunner(
             timer: widget.timer,
             onFinished: widget.onTimeUp,
@@ -118,9 +119,16 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
                     const SizedBox(width: 64),
                   ],
                 ),
+                const SizedBox(height: 8),
                 Expanded(
-                  child: BigWord(word: widget.turn.word, hidden: !view.running),
+                  child: BigWord(
+                    word: widget.turn.word,
+                    hidden: !view.running,
+                    size: 130,
+                    flash: _flash?.colour,
+                  ),
                 ),
+                const SizedBox(height: 12),
                 _Buttons(enabled: view.running, onMark: _mark),
               ],
             ),
@@ -142,7 +150,7 @@ class _Buttons extends StatelessWidget {
     return Row(
       children: [
         Expanded(
-          child: FilledButton.tonal(
+          child: OutlinedButton(
             onPressed: enabled ? () => onMark(guessed: false) : null,
             child: const Text('Pass'),
           ),
@@ -150,6 +158,7 @@ class _Buttons extends StatelessWidget {
         const SizedBox(width: 16),
         Expanded(
           child: FilledButton(
+            style: correctButton,
             onPressed: enabled ? () => onMark(guessed: true) : null,
             child: const Text('Correct'),
           ),

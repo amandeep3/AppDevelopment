@@ -1,5 +1,6 @@
 import 'package:flutter/services.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../support.dart';
 
@@ -71,6 +72,21 @@ void main() {
     await t.pump(const Duration(seconds: 1));
     expect(find.text("Time's up!"), findsOneWidget);
     expect(buzzes.length, 3);
+  });
+
+  testWidgets('the time bar empties as time runs out', (t) async {
+    final app = await startTurn(t);
+    double width() => t
+        .getSize(
+          find.descendant(
+            of: find.byType(FractionallySizedBox),
+            matching: find.byType(ColoredBox),
+          ),
+        )
+        .width;
+    final full = width();
+    await app.pass(t, 30);
+    expect(width(), closeTo(full / 2, 1));
   });
 
   testWidgets('reduced motion skips straight to the end state', (t) async {

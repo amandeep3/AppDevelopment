@@ -17,6 +17,7 @@ import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/shrink_to_fit.dart';
+import '../../core/widgets/truck_art.dart';
 import 'imposter_round.dart';
 import 'imposter_settings.dart';
 import 'reveal_view.dart';
@@ -79,16 +80,18 @@ class _ImposterGameScreenState extends ConsumerState<ImposterGameScreen>
   Widget build(BuildContext context) {
     return LeaveGuard(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Odd One Out')),
+        appBar: const PaintedAppBar('Odd One Out'),
         body: SafeArea(
           child: Celebration(
             key: ValueKey(_round),
             show: _round.phase == ImposterPhase.result,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: EnterScreen(
-                key: ValueKey((_round, _round.phase, _round.revealPlayer.id)),
-                child: _phase(),
+            child: PageWidth(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: EnterScreen(
+                  key: ValueKey((_round, _round.phase, _round.revealPlayer.id)),
+                  child: _phase(),
+                ),
               ),
             ),
           ),
@@ -147,6 +150,7 @@ class _DiscussView extends StatelessWidget {
           'Take turns giving a clue about your word. Do not say the word.',
           textAlign: TextAlign.center,
         ),
+        const SizedBox(height: 12),
         Expanded(
           child: ShrinkToFit(
             child: CountdownView(timer: timer, onFinished: Buzz.timeUp),

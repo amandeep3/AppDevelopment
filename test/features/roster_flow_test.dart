@@ -58,6 +58,28 @@ void main() {
     expect(store.saved.players.length, 1);
   });
 
+  testWidgets('adds several players without closing the box', (tester) async {
+    final store = FakeRosterStore();
+    await openRoster(tester, store);
+    await tester.tap(find.text('Add player'));
+    await tester.pumpAndSettle();
+
+    for (final name in ['Asha', 'Bilal']) {
+      await tester.enterText(find.byType(TextField), name);
+      await tester.tap(find.text('Add another'));
+      await tester.pumpAndSettle();
+      expect(find.text('Added $name'), findsOneWidget);
+    }
+    await tester.enterText(find.byType(TextField), 'asha');
+    await tester.tap(find.text('Add another'));
+    await tester.pumpAndSettle();
+    expect(find.text('asha is already in the list'), findsOneWidget);
+
+    await tester.tap(find.text('Done'));
+    await tester.pumpAndSettle();
+    expect(store.saved.players.map((p) => p.name), ['Asha', 'Bilal']);
+  });
+
   testWidgets('loads, renames and removes a saved player', (tester) async {
     final store = FakeRosterStore(Roster().add('Asha').add('Bilal'));
     await openRoster(tester, store);

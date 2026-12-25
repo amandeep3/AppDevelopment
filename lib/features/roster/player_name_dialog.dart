@@ -1,4 +1,5 @@
-/// Asks for a player name and pops with it once it is valid.
+/// Asks for a player name and pops with it once it is valid. Can stay open to
+/// take several names in a row.
 /// Does not own the rules; the caller passes [validate].
 library;
 
@@ -12,11 +13,15 @@ class PlayerNameDialog extends StatefulWidget {
     required this.title,
     required this.validate,
     this.initialName = '',
+    this.onAddAnother,
   });
 
   final String title;
   final String initialName;
   final String? Function(String name) validate;
+
+  /// Saves a name without closing. Null hides that button.
+  final ValueChanged<String>? onAddAnother;
 
   @override
   State<PlayerNameDialog> createState() => _PlayerNameDialogState();
@@ -24,21 +29,33 @@ class PlayerNameDialog extends StatefulWidget {
 
 class _PlayerNameDialogState extends State<PlayerNameDialog> {
   late final _name = TextEditingController(text: widget.initialName);
+  final _focus = FocusNode();
   String? _error;
+  String? _added;
 
   @override
   void dispose() {
+    _focus.dispose();
     _name.dispose();
     super.dispose();
   }
 
-  void _submit() {
+  bool _isValid() {
     final error = widget.validate(_name.text);
-    if (error == null) {
-      Navigator.pop(context, _name.text);
-    } else {
-      setState(() => _error = error);
-    }
+    setState(() => _error = error);
+    return error == null;
+  }
+
+  void _submit() {
+    if (_isValid()) Navigator.pop(context, _name.text);
+  }
+
+  void _addAnother() {
+    if (!_isValid()) return;
+    widget.onAddAnother!(_name.text);
+    setState(() => _added = _name.text.trim());
+    _name.clear();
+    _focus.requestFocus();
   }
 
   @override
@@ -47,22 +64,33 @@ class _PlayerNameDialogState extends State<PlayerNameDialog> {
       title: Text(widget.title),
       content: TextField(
         controller: _name,
+        focusNode: _focus,
         autofocus: true,
         maxLength: maxPlayerNameLength,
         textCapitalization: TextCapitalization.words,
         textInputAction: TextInputAction.done,
-        decoration: InputDecoration(labelText: 'Name', errorText: _error),
+        decoration: InputDecoration(
+          labelText: 'Name',
+          errorText: _error,
+          helperText: _added == null ? null : 'Added $_added',
+        ),
         onChanged: (_) {
           if (_error != null) setState(() => _error = null);
         },
         // Overrides the default, which would close the keyboard on an error.
-        onEditingComplete: _submit,
+        onEditingComplete: widget.onAddAnother == null ? _submit : _addAnother,
       ),
+      actionsOverflowButtonSpacing: 14,
       actions: [
         TextButton(
           onPressed: () => Navigator.pop(context),
-          child: const Text('Cancel'),
+          child: Text(_added == null ? 'Cancel' : 'Done'),
         ),
+        if (widget.onAddAnother != null)
+          OutlinedButton(
+            onPressed: _addAnother,
+            child: const Text('Add another'),
+          ),
         FilledButton(onPressed: _submit, child: const Text('Save')),
       ],
     );

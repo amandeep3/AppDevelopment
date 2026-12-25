@@ -4,25 +4,39 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
+import 'fitted_word.dart';
 import 'motion.dart';
-import 'shrink_to_fit.dart';
+import 'truck_art.dart';
 
 class BigWord extends StatelessWidget {
-  const BigWord({super.key, required this.word, required this.hidden});
+  const BigWord({
+    super.key,
+    required this.word,
+    required this.hidden,
+    this.size = 72,
+    this.flash,
+  });
 
   final String word;
   final bool hidden;
+  final double size;
+
+  /// Colours the whole board for a moment, to be seen from across the room.
+  final Color? flash;
 
   @override
   Widget build(BuildContext context) {
     final text = hidden ? 'Paused' : word;
-    return ShrinkToFit(
+    return WordPanel(
+      colour: flash ?? Paints.yellow,
+      flowers: flash == null,
       child: PopIn(
         key: ValueKey(text),
-        child: Text(
+        child: FittedWord(
           text,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800),
+          largest: size,
+          colour: flash == null ? Paints.wordRed : Colors.white,
         ),
       ),
     );

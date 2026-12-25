@@ -9,6 +9,7 @@ import '../../app/routes.dart';
 import '../../core/models/deck.dart';
 import '../../core/models/player.dart';
 import '../../core/widgets/deck_picker.dart';
+import '../../core/widgets/how_to_play.dart';
 import '../../core/widgets/setup_parts.dart';
 import '../roster/roster_controller.dart';
 import 'imposter_game_screen.dart';
@@ -65,6 +66,16 @@ class _ImposterSetupScreenState extends ConsumerState<ImposterSetupScreen> {
       title: 'Odd One Out',
       startLabel: problem ?? 'Start with ${playing.length} players',
       onStart: problem == null ? () => _start(playing, settings) : null,
+      howToPlay: const HowToPlayButton(
+        steps: [
+          'Pass the phone around. Each player looks at their word in secret.',
+          'One player, the imposter, has a different word, or no word in Classic mode.',
+          'Take turns giving a clue about your word. Do not say the word.',
+          'Agree on who the odd one out is and tap their name.',
+          "A caught imposter gets one guess at everyone else's word.",
+        ],
+        scoring: 'The imposter gets 2 points for getting away or guessing right. Otherwise everyone else gets 1 point.',
+      ),
       children: [
         const SetupHeading('Who is playing?'),
         PlayerChips(

@@ -4,7 +4,9 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../models/word_turn.dart';
+import 'truck_art.dart';
 
 class WordResultsView extends StatelessWidget {
   const WordResultsView({super.key, required this.results});
@@ -13,22 +15,23 @@ class WordResultsView extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
     if (results.isEmpty) {
       return const Text('No words this time.', textAlign: TextAlign.center);
     }
-    return Column(
-      children: [
-        for (final result in results)
-          ListTile(
-            leading: Icon(
-              result.guessed ? Icons.check_circle : Icons.redo,
-              color: result.guessed ? scheme.primary : scheme.outline,
-              semanticLabel: result.guessed ? 'Guessed' : 'Passed',
+    return PaperCard(
+      child: Column(
+        children: [
+          for (final result in results)
+            ListTile(
+              leading: Icon(
+                result.guessed ? Icons.check_circle : Icons.redo,
+                color: result.guessed ? Paints.green : Paints.red,
+                semanticLabel: result.guessed ? 'Guessed' : 'Passed',
+              ),
+              title: Text(result.word, style: const TextStyle(fontSize: 20)),
             ),
-            title: Text(result.word, style: const TextStyle(fontSize: 20)),
-          ),
-      ],
+        ],
+      ),
     );
   }
 }

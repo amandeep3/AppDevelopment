@@ -9,6 +9,7 @@ import '../../app/routes.dart';
 import '../../core/models/deck.dart';
 import '../../core/models/player.dart';
 import '../../core/widgets/deck_picker.dart';
+import '../../core/widgets/how_to_play.dart';
 import '../../core/widgets/setup_parts.dart';
 import '../roster/roster_controller.dart';
 import 'forehead_game_screen.dart';
@@ -56,6 +57,15 @@ class _ForeheadSetupScreenState extends ConsumerState<ForeheadSetupScreen> {
       title: 'Forehead Guess',
       startLabel: problem ?? 'Start',
       onStart: problem == null ? () => _start(playing, settings) : null,
+      howToPlay: const HowToPlayButton(
+        steps: [
+          'Hold the phone sideways on your forehead, screen out.',
+          'Your friends give clues without saying the word.',
+          'Got it? Tilt the screen down to the floor. To pass, tilt it up to the ceiling.',
+          'Bring the phone upright again for the next word.',
+        ],
+        scoring: 'Each word you guess is 1 point. Passing is free.',
+      ),
       children: [
         const SetupHeading('Who is playing?'),
         PlayerChips(

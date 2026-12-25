@@ -4,6 +4,7 @@ library;
 
 import 'package:flutter_test/flutter_test.dart';
 import 'package:khel_toli/core/models/deck.dart';
+import 'package:khel_toli/core/widgets/deck_picker.dart';
 import 'package:material_ui/material_ui.dart';
 
 import 'support.dart';
@@ -64,6 +65,21 @@ void main() {
     expect(find.text('Next turn'), findsOneWidget);
   });
 
+  for (final game in ['Odd One Out', 'Act It Out', 'Forehead Guess']) {
+    testWidgets('$game explains its rules', (t) async {
+      await TestApp().open(t, game, size: small, textScale: 1.5);
+      await tapText(t, 'How to play');
+      expect(find.text('Scoring'), findsOneWidget);
+      await tapText(t, 'Got it');
+      expect(find.text('Scoring'), findsNothing);
+    });
+  }
+
+  testWidgets('pages do not stretch across a tablet', (t) async {
+    await TestApp().open(t, 'Act It Out', size: const Size(1280, 800));
+    expect(t.getSize(find.byType(DeckPicker)).width, lessThanOrEqualTo(600));
+  });
+
   testWidgets('Forehead Guess fits sideways', (t) async {
     await open(t, 'Forehead Guess');
     await tapText(t, 'Start');
@@ -71,6 +87,8 @@ void main() {
     await tapText(t, 'Start for Asha');
     await app.pass(t, 3);
     await tapText(t, 'Correct');
+    // The app turns the phone upright again when the round ends.
+    t.view.physicalSize = small;
     await app.pass(t, 60);
     expect(find.text('Asha got 1!'), findsOneWidget);
   });

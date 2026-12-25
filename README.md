@@ -53,3 +53,7 @@ Decks are JSON files in `assets/decks/`. Each card has a `word` and a `similar` 
 - `store/`: artwork for the Google Play listing
 
 Scope, rules and current status are in [CLAUDE.md](CLAUDE.md).
+
+## Fonts
+
+Shrikhand by Jonny Pinhorn and Mukta by Ek Type, both under the SIL Open Font License 1.1. The licences are in `assets/fonts/`.

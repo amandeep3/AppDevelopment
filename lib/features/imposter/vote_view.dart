@@ -36,7 +36,7 @@ class VoteView extends StatelessWidget {
               for (final player in players)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: FilledButton.tonal(
+                  child: OutlinedButton(
                     onPressed: () => _confirm(context, player),
                     child: Text(player.name),
                   ),

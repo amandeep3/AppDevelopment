@@ -15,6 +15,7 @@ import '../../core/widgets/celebration.dart';
 import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/motion.dart';
+import '../../core/widgets/truck_art.dart';
 import 'charades_game.dart';
 import 'charades_settings.dart';
 import 'charades_views.dart';
@@ -74,16 +75,18 @@ class _CharadesGameScreenState extends ConsumerState<CharadesGameScreen>
   Widget build(BuildContext context) {
     return LeaveGuard(
       child: Scaffold(
-        appBar: AppBar(title: const Text('Act It Out')),
+        appBar: const PaintedAppBar('Act It Out'),
         body: SafeArea(
           child: Celebration(
             key: ValueKey(_game),
             show: _game.isOver,
-            child: Padding(
-              padding: const EdgeInsets.all(20),
-              child: EnterScreen(
-                key: ValueKey((_turn, _turn?.ended)),
-                child: _view(),
+            child: PageWidth(
+              child: Padding(
+                padding: const EdgeInsets.all(20),
+                child: EnterScreen(
+                  key: ValueKey((_turn, _turn?.ended)),
+                  child: _view(),
+                ),
               ),
             ),
           ),

@@ -4,8 +4,10 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/score_board.dart';
 import '../../core/widgets/score_board_view.dart';
+import '../../core/widgets/truck_art.dart';
 import 'imposter_round.dart';
 
 class GuessView extends StatelessWidget {
@@ -34,11 +36,12 @@ class GuessView extends StatelessWidget {
             ),
             const SizedBox(height: 32),
             FilledButton(
+              style: correctButton,
               onPressed: () => onJudged(true),
               child: const Text('Right'),
             ),
-            const SizedBox(height: 16),
-            FilledButton.tonal(
+            const SizedBox(height: 20),
+            FilledButton(
               onPressed: () => onJudged(false),
               child: const Text('Wrong'),
             ),
@@ -72,6 +75,13 @@ class ResultView extends StatelessWidget {
         Expanded(
           child: ListView(
             children: [
+              ResultWheel(
+                caption: round.outcome == ImposterOutcome.escaped
+                    ? 'Got away!'
+                    : 'Caught!',
+                text: name,
+              ),
+              const SizedBox(height: 16),
               Text(
                 _headline(name),
                 textAlign: TextAlign.center,

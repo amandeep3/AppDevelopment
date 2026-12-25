@@ -16,6 +16,7 @@ import '../../core/widgets/celebration.dart';
 import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
 import '../../core/widgets/motion.dart';
+import '../../core/widgets/truck_art.dart';
 import 'forehead_game.dart';
 import 'forehead_round_view.dart';
 import 'forehead_settings.dart';
@@ -95,15 +96,17 @@ class _ForeheadGameScreenState extends ConsumerState<ForeheadGameScreen>
     final fullScreen = _stage == _Stage.getReady || _stage == _Stage.playing;
     return LeaveGuard(
       child: Scaffold(
-        appBar: fullScreen ? null : AppBar(title: const Text('Forehead Guess')),
+        appBar: fullScreen ? null : const PaintedAppBar('Forehead Guess'),
         body: fullScreen
             ? _view()
             : SafeArea(
                 child: Celebration(
                   show: _stage == _Stage.result && _turn.score > 0,
-                  child: Padding(
-                    padding: const EdgeInsets.all(20),
-                    child: EnterScreen(key: ValueKey(_stage), child: _view()),
+                  child: PageWidth(
+                    child: Padding(
+                      padding: const EdgeInsets.all(20),
+                      child: EnterScreen(key: ValueKey(_stage), child: _view()),
+                    ),
                   ),
                 ),
               ),

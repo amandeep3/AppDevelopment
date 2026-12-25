@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/player.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
@@ -11,6 +12,7 @@ import '../../core/widgets/countdown_view.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/score_board_view.dart';
 import '../../core/widgets/shrink_to_fit.dart';
+import '../../core/widgets/truck_art.dart';
 import '../../core/widgets/word_results_view.dart';
 import 'forehead_game.dart';
 
@@ -129,10 +131,7 @@ class ForeheadGetReadyView extends StatelessWidget {
                 from: 1.5,
                 child: Text(
                   '${view.seconds}',
-                  style: const TextStyle(
-                    fontSize: 120,
-                    fontWeight: FontWeight.w800,
-                  ),
+                  style: signStyle(130, color: Paints.yellow),
                 ),
               ),
               // Only seen after the app was sent to the background.
@@ -173,6 +172,8 @@ class ForeheadResultView extends StatelessWidget {
         Expanded(
           child: ListView(
             children: [
+              ResultWheel(caption: name, text: '${turn.score}'),
+              const SizedBox(height: 16),
               Text(
                 '$name got ${turn.score}!',
                 textAlign: TextAlign.center,

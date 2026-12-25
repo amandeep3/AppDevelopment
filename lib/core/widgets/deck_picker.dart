@@ -5,8 +5,10 @@ library;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../models/deck.dart';
 import '../services/providers.dart';
+import 'truck_art.dart';
 
 class DeckPicker extends ConsumerWidget {
   const DeckPicker({
@@ -54,15 +56,16 @@ class _DeckTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: selected ? scheme.primaryContainer : null,
-      clipBehavior: Clip.antiAlias,
+    return PaperCard(
+      colour: selected ? Paints.yellow : Colors.white,
       child: ListTile(
         minTileHeight: 64,
         selected: selected,
-        selectedColor: scheme.onPrimaryContainer,
-        title: Text(deck.title, style: const TextStyle(fontSize: 20)),
+        selectedColor: Paints.brown,
+        title: Text(
+          deck.title,
+          style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700),
+        ),
         subtitle: Text('${deck.cards.length} cards'),
         trailing: switch ((open, selected)) {
           (false, _) => const Icon(Icons.lock, semanticLabel: 'Locked'),

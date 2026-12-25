@@ -63,6 +63,19 @@ flutter:
   uses-material-design: true
   assets:
     - assets/decks/
+    # The licences have to travel with the fonts.
+    - assets/fonts/Shrikhand-OFL.txt
+    - assets/fonts/Mukta-OFL.txt
+  fonts:
+    - family: Shrikhand
+      fonts:
+        - asset: assets/fonts/Shrikhand-Regular.ttf
+    - family: Mukta
+      fonts:
+        - asset: assets/fonts/Mukta-Medium.ttf
+          weight: 500
+        - asset: assets/fonts/Mukta-Bold.ttf
+          weight: 700
 
   # To add assets to your application, add an assets section, like this:
   # assets:

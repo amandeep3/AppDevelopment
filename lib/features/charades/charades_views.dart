@@ -4,11 +4,13 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
 import '../../core/widgets/big_word.dart';
 import '../../core/widgets/countdown_view.dart';
 import '../../core/widgets/score_board_view.dart';
+import '../../core/widgets/truck_art.dart';
 import '../../core/widgets/word_results_view.dart';
 import 'charades_game.dart';
 
@@ -83,21 +85,28 @@ class CharadesActView extends StatelessWidget {
       builder: (context, view) => Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          CompactCountdown(view: view),
+          CompactCountdown(view: view, fontSize: 60),
+          const SizedBox(height: 16),
           Expanded(
             child: BigWord(word: turn.word, hidden: !view.running),
           ),
-          Text('Score: ${turn.score}', textAlign: TextAlign.center),
-          const SizedBox(height: 16),
+          const SizedBox(height: 8),
+          Text(
+            'Score: ${turn.score}',
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+          const SizedBox(height: 8),
           SizedBox(
             height: 88,
             child: FilledButton(
+              style: correctButton,
               onPressed: view.running ? onCorrect : null,
               child: const Text('Correct'),
             ),
           ),
-          const SizedBox(height: 12),
-          FilledButton.tonal(
+          const SizedBox(height: 18),
+          OutlinedButton(
             onPressed: view.running ? onSkip : null,
             child: const Text('Skip'),
           ),
@@ -131,6 +140,7 @@ class CharadesSummaryView extends StatelessWidget {
         Expanded(
           child: ListView(
             children: [
+              if (game.isOver) ...[_wheel(), const SizedBox(height: 16)],
               Text(
                 _headline(),
                 textAlign: TextAlign.center,
@@ -151,6 +161,19 @@ class CharadesSummaryView extends StatelessWidget {
           FilledButton(onPressed: onNext, child: const Text('Next turn')),
       ],
     );
+  }
+
+  Widget _wheel() {
+    final leaders = game.leaders;
+    if (game.teams.length == 1) {
+      return ResultWheel(
+        caption: 'Score',
+        text: '${game.board.rows.single.score}',
+      );
+    }
+    return leaders.length == 1
+        ? ResultWheel(caption: 'Winner', text: leaders.single)
+        : const ResultWheel(caption: 'Shared win', text: 'Tie');
   }
 
   String _headline() {

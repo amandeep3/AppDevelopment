@@ -5,6 +5,8 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/player.dart';
+import 'how_to_play.dart';
+import 'truck_art.dart';
 
 /// A scrolling page of options above one start button.
 class SetupScaffold extends StatelessWidget {
@@ -13,6 +15,7 @@ class SetupScaffold extends StatelessWidget {
     required this.title,
     required this.startLabel,
     required this.onStart,
+    required this.howToPlay,
     required this.children,
   });
 
@@ -21,27 +24,33 @@ class SetupScaffold extends StatelessWidget {
   /// Also says what is missing while [onStart] is null.
   final String startLabel;
   final VoidCallback? onStart;
+  final HowToPlayButton howToPlay;
   final List<Widget> children;
 
   @override
   Widget build(BuildContext context) {
     return Scaffold(
-      appBar: AppBar(title: Text(title)),
+      appBar: PaintedAppBar(title),
       body: SafeArea(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Expanded(
-              child: ListView(
-                padding: const EdgeInsets.all(20),
-                children: children,
+        child: PageWidth(
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Expanded(
+                child: ListView(
+                  padding: const EdgeInsets.all(20),
+                  children: [howToPlay, ...children],
+                ),
               ),
-            ),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: FilledButton(onPressed: onStart, child: Text(startLabel)),
-            ),
-          ],
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
+                child: FilledButton(
+                  onPressed: onStart,
+                  child: Text(startLabel),
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );
@@ -128,7 +137,13 @@ class NumberStepper extends StatelessWidget {
           onPressed: value - step >= min ? () => onChanged(value - step) : null,
           icon: const Icon(Icons.remove),
         ),
-        Expanded(child: Text(label, textAlign: TextAlign.center)),
+        Expanded(
+          child: Text(
+            label,
+            textAlign: TextAlign.center,
+            style: Theme.of(context).textTheme.bodyLarge,
+          ),
+        ),
         IconButton.filledTonal(
           tooltip: 'More',
           onPressed: value + step <= max ? () => onChanged(value + step) : null,
@@ -163,7 +178,7 @@ class ChoiceRow<T extends Object> extends StatelessWidget {
       showSelectedIcon: false,
       style: SegmentedButton.styleFrom(
         minimumSize: const Size(48, 56),
-        textStyle: const TextStyle(fontSize: 18),
+        textStyle: Theme.of(context).textTheme.bodyLarge,
       ),
       onSelectionChanged: (chosen) => onChanged(chosen.single),
     );

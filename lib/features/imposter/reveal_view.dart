@@ -4,9 +4,12 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../../core/models/player.dart';
+import '../../core/widgets/fitted_word.dart';
 import '../../core/widgets/motion.dart';
 import '../../core/widgets/shrink_to_fit.dart';
+import '../../core/widgets/truck_art.dart';
 
 class RevealView extends StatefulWidget {
   const RevealView({
@@ -90,18 +93,14 @@ class _SecretCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final scheme = Theme.of(context).colorScheme;
-    return Card(
-      color: holding ? scheme.primaryContainer : null,
-      margin: EdgeInsets.zero,
-      child: Padding(
-        padding: const EdgeInsets.all(24),
-        child: ShrinkToFit(child: holding ? _secret(context) : _hint()),
-      ),
+    return WordPanel(
+      colour: holding ? Paints.yellow : Paints.navy,
+      flowers: holding,
+      child: holding ? _secret() : const ShrinkToFit(child: _hint),
     );
   }
 
-  Widget _hint() => const Column(
+  static const _hint = Column(
     mainAxisSize: MainAxisSize.min,
     children: [
       Icon(Icons.touch_app, size: 72),
@@ -114,11 +113,11 @@ class _SecretCard extends StatelessWidget {
   );
 
   /// Pops in when shown. Hiding is instant, so nothing lingers on screen.
-  Widget _secret(BuildContext context) => PopIn(
-    child: Text(
+  Widget _secret() => PopIn(
+    child: FittedWord(
       word ?? 'You are the imposter.\nYou have no word.',
-      textAlign: TextAlign.center,
-      style: Theme.of(context).textTheme.headlineMedium,
+      largest: 64,
+      colour: Paints.wordRed,
     ),
   );
 }

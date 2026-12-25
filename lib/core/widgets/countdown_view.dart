@@ -1,11 +1,13 @@
 /// Runs a RoundTimer on screen. Owns ticking, and pausing when the app goes to
-/// the background or a dialog covers the game. Does not own what happens when time is up.
+/// the background or a dialog covers the game. Does not own what happens when
+/// time is up.
 library;
 
 import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../app/theme.dart';
 import '../models/round_timer.dart';
 import 'motion.dart';
 
@@ -132,11 +134,9 @@ class TimeText extends StatelessWidget {
     final scheme = Theme.of(context).colorScheme;
     final text = Text(
       formatSeconds(seconds),
-      style: TextStyle(
-        fontSize: fontSize,
-        fontWeight: FontWeight.w800,
-        color: seconds <= 10 ? scheme.error : scheme.onSurface,
-        fontFeatures: const [FontFeature.tabularFigures()],
+      style: signStyle(
+        fontSize,
+        color: seconds <= 10 ? scheme.error : scheme.primary,
       ),
     );
     if (seconds == 0 || seconds > 5) return text;
@@ -210,29 +210,68 @@ class CountdownView extends StatelessWidget {
   }
 }
 
+/// A painted bar that empties from right to left.
+class _TimeBar extends StatelessWidget {
+  const _TimeBar({required this.fraction});
+
+  final double fraction;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: double.infinity,
+    height: 16,
+    clipBehavior: Clip.antiAlias,
+    decoration: BoxDecoration(
+      color: Paints.navy,
+      borderRadius: BorderRadius.circular(8),
+    ),
+    foregroundDecoration: BoxDecoration(
+      borderRadius: BorderRadius.circular(8),
+      border: Border.all(color: Colors.white, width: 3),
+    ),
+    child: TweenAnimationBuilder<double>(
+      tween: Tween(end: fraction),
+      duration: motionTime(context, const Duration(seconds: 1)),
+      builder: (context, value, child) => FractionallySizedBox(
+        alignment: Alignment.centerLeft,
+        widthFactor: value,
+        child: child,
+      ),
+      child: const ColoredBox(color: Paints.red),
+    ),
+  );
+}
+
 /// A small countdown for screens where the word matters most.
 class CompactCountdown extends StatelessWidget {
-  const CompactCountdown({super.key, required this.view});
+  const CompactCountdown({super.key, required this.view, this.fontSize = 40});
 
   final TimerView view;
+  final double fontSize;
 
   @override
   Widget build(BuildContext context) {
-    return FittedBox(
-      fit: BoxFit.scaleDown,
-      child: Row(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          TimeText(view.seconds, fontSize: 40),
-          const SizedBox(width: 8),
-          IconButton(
-            onPressed: view.toggle,
-            tooltip: view.running ? 'Pause' : 'Resume',
-            iconSize: 36,
-            icon: Icon(view.running ? Icons.pause : Icons.play_arrow),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        FittedBox(
+          fit: BoxFit.scaleDown,
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              TimeText(view.seconds, fontSize: fontSize),
+              const SizedBox(width: 8),
+              IconButton(
+                onPressed: view.toggle,
+                tooltip: view.running ? 'Pause' : 'Resume',
+                iconSize: 36,
+                icon: Icon(view.running ? Icons.pause : Icons.play_arrow),
+              ),
+            ],
           ),
-        ],
-      ),
+        ),
+        _TimeBar(fraction: view.fraction),
+      ],
     );
   }
 }
