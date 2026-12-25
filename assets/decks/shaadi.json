@@ -1,0 +1,27 @@
+{
+  "id": "shaadi",
+  "title": "Shaadi",
+  "free": false,
+  "cards": [
+    {"word": "Mehndi", "similar": "Haldi"},
+    {"word": "Baraat", "similar": "Vidaai"},
+    {"word": "Varmala", "similar": "Mangalsutra"},
+    {"word": "Saat phere", "similar": "Kanyadaan"},
+    {"word": "Mandap", "similar": "Reception stage"},
+    {"word": "Sherwani", "similar": "Bandhgala"},
+    {"word": "Lehenga", "similar": "Banarasi saree"},
+    {"word": "Ghodi", "similar": "Vintage car"},
+    {"word": "Band baja", "similar": "Wedding DJ"},
+    {"word": "Joota chupai", "similar": "Ring-finding game"},
+    {"word": "Wedding card", "similar": "Save the date"},
+    {"word": "Sangeet", "similar": "Reception"},
+    {"word": "Buffet", "similar": "Live food counter"},
+    {"word": "Shagun envelope", "similar": "Gift box"},
+    {"word": "Pandit ji", "similar": "Wedding planner"},
+    {"word": "Photographer", "similar": "Videographer"},
+    {"word": "Dulha", "similar": "Dulhan"},
+    {"word": "Saali", "similar": "Jija"},
+    {"word": "Mithai box", "similar": "Dry fruit box"},
+    {"word": "Griha pravesh", "similar": "Muh dikhai"}
+  ]
+}

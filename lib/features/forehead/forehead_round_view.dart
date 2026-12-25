@@ -1,0 +1,131 @@
+/// One running round: the word, the clock, tilts and the backup buttons.
+/// Does not own scoring (WordTurn) or tilt detection (TiltDetector).
+library;
+
+import 'dart:async';
+
+import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:material_ui/material_ui.dart';
+
+import '../../core/models/round_timer.dart';
+import '../../core/models/word_turn.dart';
+import '../../core/services/providers.dart';
+import '../../core/services/tilt_detector.dart';
+import '../../core/widgets/big_word.dart';
+import '../../core/widgets/countdown_view.dart';
+
+const _correctColour = Color(0xFF1B7F3B);
+const _passColour = Color(0xFFA8480B);
+
+class ForeheadRoundView extends ConsumerStatefulWidget {
+  const ForeheadRoundView({
+    super.key,
+    required this.turn,
+    required this.timer,
+    required this.onTimeUp,
+  });
+
+  final WordTurn turn;
+  final RoundTimer timer;
+  final VoidCallback onTimeUp;
+
+  @override
+  ConsumerState<ForeheadRoundView> createState() => _ForeheadRoundViewState();
+}
+
+class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
+  final _detector = TiltDetector();
+  late final StreamSubscription<double> _readings;
+  Timer? _flashTimer;
+  Color? _flash;
+
+  @override
+  void initState() {
+    super.initState();
+    // Phones without the sensor report an error; the buttons still work.
+    _readings = ref
+        .read(tiltReadingsProvider)()
+        .listen(_onReading, onError: (Object _) {});
+  }
+
+  @override
+  void dispose() {
+    _readings.cancel();
+    _flashTimer?.cancel();
+    super.dispose();
+  }
+
+  void _onReading(double z) {
+    // Always fed, so the detector stays right about the phone's position.
+    final tilt = _detector.add(z);
+    if (tilt != null) _mark(guessed: tilt == Tilt.down);
+  }
+
+  void _mark({required bool guessed}) {
+    if (!widget.timer.isRunning) return;
+    HapticFeedback.heavyImpact().ignore();
+    setState(() {
+      guessed ? widget.turn.correct() : widget.turn.pass();
+      _flash = guessed ? _correctColour : _passColour;
+    });
+    _flashTimer?.cancel();
+    _flashTimer = Timer(
+      const Duration(milliseconds: 500),
+      () => setState(() => _flash = null),
+    );
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return ColoredBox(
+      color: _flash ?? Colors.transparent,
+      child: SafeArea(
+        child: Padding(
+          padding: const EdgeInsets.all(12),
+          child: TimerRunner(
+            timer: widget.timer,
+            onFinished: widget.onTimeUp,
+            builder: (context, view) => Column(
+              children: [
+                CompactCountdown(view: view),
+                Expanded(
+                  child: BigWord(word: widget.turn.word, hidden: !view.running),
+                ),
+                _Buttons(enabled: view.running, onMark: _mark),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+class _Buttons extends StatelessWidget {
+  const _Buttons({required this.enabled, required this.onMark});
+
+  final bool enabled;
+  final void Function({required bool guessed}) onMark;
+
+  @override
+  Widget build(BuildContext context) {
+    return Row(
+      children: [
+        Expanded(
+          child: FilledButton.tonal(
+            onPressed: enabled ? () => onMark(guessed: false) : null,
+            child: const Text('Pass'),
+          ),
+        ),
+        const SizedBox(width: 16),
+        Expanded(
+          child: FilledButton(
+            onPressed: enabled ? () => onMark(guessed: true) : null,
+            child: const Text('Correct'),
+          ),
+        ),
+      ],
+    );
+  }
+}

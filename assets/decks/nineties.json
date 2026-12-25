@@ -1,0 +1,27 @@
+{
+  "id": "nineties",
+  "title": "90s India",
+  "free": false,
+  "cards": [
+    {"word": "Doordarshan", "similar": "Cable TV"},
+    {"word": "Shaktimaan", "similar": "Captain Vyom"},
+    {"word": "Audio cassette", "similar": "Floppy disk"},
+    {"word": "Walkman", "similar": "Transistor radio"},
+    {"word": "STD booth", "similar": "Pager"},
+    {"word": "Landline phone", "similar": "Cordless phone"},
+    {"word": "Handheld brick game", "similar": "Video game cartridge"},
+    {"word": "Trump cards", "similar": "Tazos"},
+    {"word": "Gilli danda", "similar": "Lagori"},
+    {"word": "Lattu", "similar": "Kanche"},
+    {"word": "Ambassador car", "similar": "Maruti 800"},
+    {"word": "Bajaj Chetak", "similar": "Luna moped"},
+    {"word": "Ink pen", "similar": "Magnetic pencil box"},
+    {"word": "Chitrahaar", "similar": "Antakshari"},
+    {"word": "Malgudi Days", "similar": "Surabhi"},
+    {"word": "TV antenna", "similar": "Voltage stabiliser"},
+    {"word": "VCR", "similar": "Video library"},
+    {"word": "Film camera", "similar": "Photo album"},
+    {"word": "Postcard", "similar": "Inland letter"},
+    {"word": "Dial-up internet", "similar": "Cyber cafe"}
+  ]
+}
