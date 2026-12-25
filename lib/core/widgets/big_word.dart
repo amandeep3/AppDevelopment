@@ -4,6 +4,7 @@ library;
 
 import 'package:material_ui/material_ui.dart';
 
+import 'motion.dart';
 import 'shrink_to_fit.dart';
 
 class BigWord extends StatelessWidget {
@@ -14,11 +15,15 @@ class BigWord extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final text = hidden ? 'Paused' : word;
     return ShrinkToFit(
-      child: Text(
-        hidden ? 'Paused' : word,
-        textAlign: TextAlign.center,
-        style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800),
+      child: PopIn(
+        key: ValueKey(text),
+        child: Text(
+          text,
+          textAlign: TextAlign.center,
+          style: const TextStyle(fontSize: 52, fontWeight: FontWeight.w800),
+        ),
       ),
     );
   }

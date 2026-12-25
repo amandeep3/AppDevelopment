@@ -24,6 +24,21 @@ void main() {
       expect(() => roster.rename(id, 'bilal'), throwsArgumentError);
     });
 
+    test('a removed player\'s id is never given to someone new', () {
+      var roster = Roster().add('A').add('B');
+      final removed = roster.players.last.id;
+      roster = roster.remove(removed);
+      expect(roster.add('C').players.last.id, isNot(removed));
+      final reloaded = decodeRoster(encodeRoster(roster));
+      expect(reloaded.add('C').players.last.id, isNot(removed));
+    });
+
+    test('players saved by the first version still load', () {
+      final old = decodeRoster('[{"id":4,"name":"Asha"}]');
+      expect(old.players.single.name, 'Asha');
+      expect(old.add('B').players.last.id, 5);
+    });
+
     test('ids stay unique after a removal', () {
       var roster = Roster().add('A').add('B').add('C');
       roster = roster.remove(roster.players[1].id).add('D');

@@ -4,19 +4,28 @@ library;
 
 import 'dart:async';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
+import '../../core/services/buzz.dart';
 import '../../core/services/providers.dart';
 import '../../core/services/tilt_detector.dart';
 import '../../core/widgets/big_word.dart';
 import '../../core/widgets/countdown_view.dart';
+import '../../core/widgets/motion.dart';
 
-const _correctColour = Color(0xFF1B7F3B);
-const _passColour = Color(0xFFA8480B);
+/// How a marked word is shown: by icon and brightness as well as colour.
+enum _Flash {
+  correct(Color(0xFF1B7F3B), Icons.check_circle),
+  pass(Color(0xFF5A2A6B), Icons.redo);
+
+  const _Flash(this.colour, this.icon);
+
+  final Color colour;
+  final IconData icon;
+}
 
 class ForeheadRoundView extends ConsumerStatefulWidget {
   const ForeheadRoundView({
@@ -38,7 +47,7 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
   final _detector = TiltDetector();
   late final StreamSubscription<double> _readings;
   Timer? _flashTimer;
-  Color? _flash;
+  _Flash? _flash;
 
   @override
   void initState() {
@@ -64,10 +73,10 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
 
   void _mark({required bool guessed}) {
     if (!widget.timer.isRunning) return;
-    HapticFeedback.heavyImpact().ignore();
+    guessed ? Buzz.correct() : Buzz.pass();
     setState(() {
       guessed ? widget.turn.correct() : widget.turn.pass();
-      _flash = guessed ? _correctColour : _passColour;
+      _flash = guessed ? _Flash.correct : _Flash.pass;
     });
     _flashTimer?.cancel();
     _flashTimer = Timer(
@@ -76,10 +85,24 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
     );
   }
 
+  Widget? _flashIcon() {
+    final flash = _flash;
+    if (flash == null) return null;
+    return PopIn(
+      key: ValueKey(widget.turn.results.length),
+      child: Icon(flash.icon, size: 56),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
-    return ColoredBox(
-      color: _flash ?? Colors.transparent,
+    return AnimatedContainer(
+      // Colour arrives at once and fades away.
+      duration: motionTime(
+        context,
+        Duration(milliseconds: _flash == null ? 250 : 0),
+      ),
+      color: _flash?.colour ?? Theme.of(context).colorScheme.surface,
       child: SafeArea(
         child: Padding(
           padding: const EdgeInsets.all(12),
@@ -88,7 +111,13 @@ class _ForeheadRoundViewState extends ConsumerState<ForeheadRoundView> {
             onFinished: widget.onTimeUp,
             builder: (context, view) => Column(
               children: [
-                CompactCountdown(view: view),
+                Row(
+                  children: [
+                    SizedBox(width: 64, child: _flashIcon()),
+                    Expanded(child: CompactCountdown(view: view)),
+                    const SizedBox(width: 64),
+                  ],
+                ),
                 Expanded(
                   child: BigWord(word: widget.turn.word, hidden: !view.running),
                 ),

@@ -8,6 +8,7 @@ import '../../core/models/player.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
 import '../../core/widgets/countdown_view.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/score_board_view.dart';
 import '../../core/widgets/shrink_to_fit.dart';
 import '../../core/widgets/word_results_view.dart';
@@ -123,11 +124,15 @@ class ForeheadGetReadyView extends StatelessWidget {
             mainAxisSize: MainAxisSize.min,
             children: [
               const Text('Phone on your forehead!'),
-              Text(
-                '${view.seconds}',
-                style: const TextStyle(
-                  fontSize: 120,
-                  fontWeight: FontWeight.w800,
+              PopIn(
+                key: ValueKey(view.seconds),
+                from: 1.5,
+                child: Text(
+                  '${view.seconds}',
+                  style: const TextStyle(
+                    fontSize: 120,
+                    fontWeight: FontWeight.w800,
+                  ),
                 ),
               ),
               // Only seen after the app was sent to the background.

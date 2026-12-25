@@ -27,18 +27,25 @@ class PrefsRosterStore implements RosterStore {
       _prefs.setString(_key, encodeRoster(roster));
 }
 
-String encodeRoster(Roster roster) => jsonEncode([
-  for (final p in roster.players) {'id': p.id, 'name': p.name},
-]);
+String encodeRoster(Roster roster) => jsonEncode({
+  'nextId': roster.nextId,
+  'players': [
+    for (final p in roster.players) {'id': p.id, 'name': p.name},
+  ],
+});
 
 /// Missing or unreadable data gives an empty roster, so the app still opens.
 Roster decodeRoster(String? source) {
   if (source == null) return Roster();
   try {
+    final json = jsonDecode(source);
+    // The first version saved only the list of players.
+    final players = json is List ? json : json['players'] as List;
+    final nextId = json is List ? 1 : json['nextId'] as int;
     return Roster([
-      for (final item in jsonDecode(source) as List)
+      for (final item in players)
         Player(id: item['id'] as int, name: item['name'] as String),
-    ]);
+    ], nextId);
   } on FormatException {
     return Roster();
   } on TypeError {

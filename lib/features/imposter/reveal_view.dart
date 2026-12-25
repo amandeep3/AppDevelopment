@@ -5,6 +5,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/models/player.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/shrink_to_fit.dart';
 
 class RevealView extends StatefulWidget {
@@ -112,9 +113,12 @@ class _SecretCard extends StatelessWidget {
     ],
   );
 
-  Widget _secret(BuildContext context) => Text(
-    word ?? 'You are the imposter.\nYou have no word.',
-    textAlign: TextAlign.center,
-    style: Theme.of(context).textTheme.headlineMedium,
+  /// Pops in when shown. Hiding is instant, so nothing lingers on screen.
+  Widget _secret(BuildContext context) => PopIn(
+    child: Text(
+      word ?? 'You are the imposter.\nYou have no word.',
+      textAlign: TextAlign.center,
+      style: Theme.of(context).textTheme.headlineMedium,
+    ),
   );
 }

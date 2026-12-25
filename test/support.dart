@@ -59,6 +59,15 @@ Future<void> tapText(WidgetTester t, String text) async {
   await t.pumpAndSettle();
 }
 
+/// Gets three players through looking at their words.
+Future<void> skipReveal(WidgetTester t) async {
+  for (var i = 0; i < 3; i++) {
+    await t.tap(find.byIcon(Icons.touch_app));
+    await t.pumpAndSettle();
+    await tapText(t, i < 2 ? 'Next player' : 'Start discussion');
+  }
+}
+
 /// Like [tapText], for something that may need scrolling into view first.
 Future<void> tapFar(WidgetTester t, String text) async {
   await t.scrollUntilVisible(

@@ -9,9 +9,12 @@ import '../../core/models/deck.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/team.dart';
 import '../../core/models/word_turn.dart';
+import '../../core/services/buzz.dart';
 import '../../core/services/providers.dart';
+import '../../core/widgets/celebration.dart';
 import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
+import '../../core/widgets/motion.dart';
 import 'charades_game.dart';
 import 'charades_settings.dart';
 import 'charades_views.dart';
@@ -52,10 +55,13 @@ class _CharadesGameScreenState extends ConsumerState<CharadesGameScreen>
     );
   });
 
-  void _timeUp() => setState(() {
-    final turn = _turn!..end();
-    _game.finishTurn(turn.score);
-  });
+  void _timeUp() {
+    Buzz.timeUp();
+    setState(() {
+      final turn = _turn!..end();
+      _game.finishTurn(turn.score);
+    });
+  }
 
   void _next() => setState(() => _turn = null);
 
@@ -70,7 +76,17 @@ class _CharadesGameScreenState extends ConsumerState<CharadesGameScreen>
       child: Scaffold(
         appBar: AppBar(title: const Text('Act It Out')),
         body: SafeArea(
-          child: Padding(padding: const EdgeInsets.all(20), child: _view()),
+          child: Celebration(
+            key: ValueKey(_game),
+            show: _game.isOver,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: EnterScreen(
+                key: ValueKey((_turn, _turn?.ended)),
+                child: _view(),
+              ),
+            ),
+          ),
         ),
       ),
     );

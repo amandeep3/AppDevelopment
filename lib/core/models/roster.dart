@@ -8,10 +8,15 @@ import '../../app/constants.dart';
 import 'player.dart';
 
 class Roster {
-  Roster([Iterable<Player> players = const []])
-    : players = List.unmodifiable(players);
+  Roster([Iterable<Player> players = const [], int nextId = 1])
+    : players = List.unmodifiable(players),
+      nextId = players.fold(nextId, (next, p) => max(next, p.id + 1));
 
   final List<Player> players;
+
+  /// The id the next new player gets. Never goes back, so a new player cannot
+  /// be mistaken for one who was removed.
+  final int nextId;
 
   /// Returns a message to show the user, or null if [rawName] is allowed.
   /// Pass [editingId] when renaming, so a player can keep their own name.
@@ -30,7 +35,7 @@ class Roster {
 
   Roster add(String rawName) {
     _check(rawName);
-    return Roster([...players, Player(id: _nextId, name: _clean(rawName))]);
+    return Roster([...players, Player(id: nextId, name: _clean(rawName))]);
   }
 
   Roster rename(int id, String rawName) {
@@ -38,12 +43,10 @@ class Roster {
     return Roster([
       for (final p in players)
         p.id == id ? Player(id: id, name: _clean(rawName)) : p,
-    ]);
+    ], nextId);
   }
 
-  Roster remove(int id) => Roster(players.where((p) => p.id != id));
-
-  int get _nextId => players.fold(0, (top, p) => max(top, p.id)) + 1;
+  Roster remove(int id) => Roster(players.where((p) => p.id != id), nextId);
 
   void _check(String rawName, {int? editingId}) {
     final problem = validateName(rawName, editingId: editingId);

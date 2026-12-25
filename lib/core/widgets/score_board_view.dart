@@ -4,6 +4,7 @@ library;
 import 'package:material_ui/material_ui.dart';
 
 import '../models/score_board.dart';
+import 'motion.dart';
 
 class ScoreBoardView extends StatelessWidget {
   const ScoreBoardView({super.key, required this.board});
@@ -20,7 +21,7 @@ class ScoreBoardView extends StatelessWidget {
             ListTile(
               leading: Text('${row.rank}', style: theme.textTheme.bodyLarge),
               title: Text(row.name, style: theme.textTheme.bodyLarge),
-              trailing: Text('${row.score}', style: theme.textTheme.titleLarge),
+              trailing: CountUp(row.score, style: theme.textTheme.titleLarge),
             ),
         ],
       ),

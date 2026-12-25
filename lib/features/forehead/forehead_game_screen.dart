@@ -10,9 +10,12 @@ import '../../core/models/deck.dart';
 import '../../core/models/player.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/word_turn.dart';
+import '../../core/services/buzz.dart';
 import '../../core/services/providers.dart';
+import '../../core/widgets/celebration.dart';
 import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
+import '../../core/widgets/motion.dart';
 import 'forehead_game.dart';
 import 'forehead_round_view.dart';
 import 'forehead_settings.dart';
@@ -79,7 +82,7 @@ class _ForeheadGameScreenState extends ConsumerState<ForeheadGameScreen>
 
   void _timeUp() {
     _setLandscape(false);
-    HapticFeedback.vibrate().ignore();
+    Buzz.timeUp();
     setState(() {
       _turn.end();
       _game.finishRound(_turn.score);
@@ -96,9 +99,12 @@ class _ForeheadGameScreenState extends ConsumerState<ForeheadGameScreen>
         body: fullScreen
             ? _view()
             : SafeArea(
-                child: Padding(
-                  padding: const EdgeInsets.all(20),
-                  child: _view(),
+                child: Celebration(
+                  show: _stage == _Stage.result && _turn.score > 0,
+                  child: Padding(
+                    padding: const EdgeInsets.all(20),
+                    child: EnterScreen(key: ValueKey(_stage), child: _view()),
+                  ),
                 ),
               ),
       ),

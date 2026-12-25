@@ -9,10 +9,13 @@ import '../../core/models/deck.dart';
 import '../../core/models/player.dart';
 import '../../core/models/round_timer.dart';
 import '../../core/models/score_board.dart';
+import '../../core/services/buzz.dart';
 import '../../core/services/providers.dart';
+import '../../core/widgets/celebration.dart';
 import '../../core/widgets/countdown_view.dart';
 import '../../core/widgets/keeps_screen_on.dart';
 import '../../core/widgets/leave_guard.dart';
+import '../../core/widgets/motion.dart';
 import '../../core/widgets/shrink_to_fit.dart';
 import 'imposter_round.dart';
 import 'imposter_settings.dart';
@@ -78,7 +81,17 @@ class _ImposterGameScreenState extends ConsumerState<ImposterGameScreen>
       child: Scaffold(
         appBar: AppBar(title: const Text('Odd One Out')),
         body: SafeArea(
-          child: Padding(padding: const EdgeInsets.all(20), child: _phase()),
+          child: Celebration(
+            key: ValueKey(_round),
+            show: _round.phase == ImposterPhase.result,
+            child: Padding(
+              padding: const EdgeInsets.all(20),
+              child: EnterScreen(
+                key: ValueKey((_round, _round.phase, _round.revealPlayer.id)),
+                child: _phase(),
+              ),
+            ),
+          ),
         ),
       ),
     );
@@ -135,7 +148,9 @@ class _DiscussView extends StatelessWidget {
           textAlign: TextAlign.center,
         ),
         Expanded(
-          child: ShrinkToFit(child: CountdownView(timer: timer)),
+          child: ShrinkToFit(
+            child: CountdownView(timer: timer, onFinished: Buzz.timeUp),
+          ),
         ),
         FilledButton(onPressed: onVote, child: const Text('Pick a player')),
       ],

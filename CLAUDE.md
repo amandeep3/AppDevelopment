@@ -14,8 +14,10 @@ Working title: **Khel Toli** (no clash found on Google Play or the web, Dec 2026
 | 4. Act It Out | Done, waiting for review |
 | 5. Forehead Guess with tilt | Built, tilt not yet tried on a real phone |
 | 6. Polish, icon, README, debug APK | Done, waiting for review |
+| 7. Bug fixes and animation | Done, waiting for review |
+| 8. New look | Waiting for a choice between three styles: Truck art, Matchbox, Kite day |
 
-**Checks at Milestone 6:** `flutter analyze` clean, 51 tests pass. All three games tried in Chrome. Nothing has been run on a real phone yet.
+**Checks at Milestone 7:** `flutter analyze` clean, 58 tests pass. All three games tried in Chrome. Nothing has been run on a real phone yet.
 
 **Open questions**
 - Replace the 18 real cricketers (9 cards) in the Cricket deck before release? Recommended, not decided.
@@ -29,7 +31,9 @@ Working title: **Khel Toli** (no clash found on Google Play or the web, Dec 2026
 **Decisions so far**
 - Twist mode randomly swaps which word the majority gets, so `similar` words are not always the odd ones.
 - Voting asks for confirmation before revealing the result.
-- After a background pause, the timer waits for Resume.
+- After a background pause, the timer waits for Resume. A dialog over the game also stops it, and it starts again when the dialog closes.
+- Animations only bring things in, never fade screens out, so a double tap cannot skip a player. They are off when the phone asks for reduced motion.
+- Vibration: Correct is one strong tap, Pass is two light ones, time up is three long ones. Sound would need a new package, not decided.
 - Web is for desktop testing only: `flutter run -d web-server --web-port 8080`.
 
 **Game rules chosen where the spec was silent**
